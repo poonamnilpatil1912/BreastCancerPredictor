@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Breast Cancer Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #89f7fe, #66a6ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            animation: gradientShift 10s ease infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
+            50% { background: linear-gradient(135deg, #fbc2eb, #a6c1ee); }
+            100% { background: linear-gradient(135deg, #cfd9df, #e2ebf0); }
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: float 12s ease-in-out infinite;
+        }
+
+        .circle:nth-child(1) { width: 120px; height: 120px; background: #66a6ff; top: 10%; left: 20%; animation-delay: 0s; }
+        .circle:nth-child(2) { width: 80px; height: 80px; background: #fbc2eb; top: 70%; left: 70%; animation-delay: 3s; }
+        .circle:nth-child(3) { width: 100px; height: 100px; background: #89f7fe; top: 40%; left: 80%; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-40px) rotate(180deg); }
+        }
+
+        .container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 50px;
+            border-radius: 20px;
+            box-shadow: 0 8px 35px rgba(0, 0, 0, 0.25);
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        h1 {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: #555;
+            text-align: left;
+            margin-bottom: 5px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #66a6ff;
+            box-shadow: 0 0 8px rgba(102, 166, 255, 0.6);
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            background: linear-gradient(90deg, #66a6ff, #89f7fe);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 20px rgba(102, 166, 255, 0.4);
+        }
+
+        input[type="submit"]:hover {
+            background: linear-gradient(90deg, #89f7fe, #66a6ff);
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 166, 255, 0.6);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: transform 0.4s ease;
+            z-index: 999;
+        }
+
+        .popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .popup i {
+            font-size: 60px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+            animation: pop 0.5s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .popup h2 { margin: 0; color: #333; }
+        .popup p { color: #666; margin-top: 8px; }
+        .close-btn {
+            margin-top: 15px;
+            background: linear-gradient(90deg, #66a6ff, #89f7fe);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .close-btn:hover {
+            background: linear-gradient(90deg, #89f7fe, #66a6ff);
+        }
+    </style>
+</head>
+<body>
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+
+    <div class="container">
+        <h1>🩺 Breast Cancer Predictor</h1>
+        <form id="predictForm" method="post">
+
+            <label>Enter Mean Radius</label>
+            <input type="number" name="radius" step="any" placeholder="e.g., 12.50" required>
+            <div class="info-text">Average distance from the center to the perimeter of the tumor (in mm).</div>
+
+            <label>Enter Mean Texture</label>
+            <input type="number" name="texture" step="any" placeholder="e.g., 18.75" required>
+            <div class="info-text">Standard deviation of gray-scale values (contrast) of the tumor.</div>
+
+            <label>Enter Mean Perimeter</label>
+            <input type="number" name="perimeter" step="any" placeholder="e.g., 85.40" required>
+            <div class="info-text">The perimeter of the tumor in mm.</div>
+
+            <label>Enter Mean Area</label>
+            <input type="number" name="area" step="any" placeholder="e.g., 600.00" required>
+            <div class="info-text">Total area of the tumor in square mm.</div>
+
+            <label>Enter Mean Smoothness</label>
+            <input type="number" name="smoothness" step="any" placeholder="e.g., 0.12" required>
+            <div class="info-text">Measure of how smooth the tumor boundary is (0 = rough, 1 = smooth).</div>
+
+            <input type="submit" value="Predict">
+        </form>
+        <footer>© 2026 Breast Cancer Prediction App</footer>
+    </div>
+
+    <div id="popup" class="popup">
+        <i class="fa-solid fa-face-smile-beam"></i>
+        <h2>Prediction Submitted!</h2>
+        <p>Your results are being processed...</p>
+        <button class="close-btn" onclick="closePopup()">OK</button>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictForm');
+        const popup = document.getElementById('popup');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            popup.classList.add('show');
+            setTimeout(() => { form.submit(); }, 1200);
+        });
+
+        function closePopup() { popup.classList.remove('show'); }
+    </script>
+</body>
+</html>
